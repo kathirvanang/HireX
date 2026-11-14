@@ -1,5 +1,6 @@
-import { Link, useNavigate } from "react-router-dom";
+import { NavLink, Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { LayoutDashboard, LogOut } from "lucide-react";
 import "./Navbar.css";
 
 function Navbar() {
@@ -18,27 +19,47 @@ function Navbar() {
         Hire<span>X</span>
       </Link>
 
-      <div className="navbar-links">
-        <Link to="/">Home</Link>
+      <nav className="navbar-links">
+        <NavLink
+          to="/"
+          end
+          className={({ isActive }) =>
+            `navbar-link ${isActive ? "active" : ""}`
+          }
+        >
+          Home
+        </NavLink>
+
+        {token && (
+          <NavLink
+            to="/dashboard"
+            className={({ isActive }) =>
+              `navbar-link ${isActive ? "active" : ""}`
+            }
+          >
+            <LayoutDashboard size={16} />
+            Dashboard
+          </NavLink>
+        )}
 
         {token ? (
-          <>
-            <Link to="/dashboard">Dashboard</Link>
-            <button
-              type="button"
-              className="navbar-logout"
-              onClick={handleLogout}
-            >
-              Logout
-            </button>
-          </>
+          <button
+            type="button"
+            className="navbar-logout"
+            onClick={handleLogout}
+          >
+            <LogOut size={16} />
+            Logout
+          </button>
         ) : (
           <>
-            <Link to="/login">Login</Link>
-            <Link to="/register">Register</Link>
+            <NavLink to="/login" className="navbar-link">Login</NavLink>
+            <NavLink to="/register" className="navbar-register">
+              Register
+            </NavLink>
           </>
         )}
-      </div>
+      </nav>
     </header>
   );
 }

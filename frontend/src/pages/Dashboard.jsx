@@ -33,18 +33,12 @@ function Dashboard() {
           );
         } else {
           setResumeMessage("Unable to load resume analysis.");
-          console.error(
-            "RESUME ANALYSIS ERROR:",
-            resumeResult.reason
-          );
+          console.error("RESUME ANALYSIS ERROR:", resumeResult.reason);
         }
 
         if (jobsResult.status === "fulfilled") {
-          const jobData = Array.isArray(jobsResult.value.data)
-            ? jobsResult.value.data
-            : [];
-
-          setJobs(jobData);
+          const data = jobsResult.value.data;
+          setJobs(Array.isArray(data) ? data : []);
         } else {
           console.error("JOBS ERROR:", jobsResult.reason);
         }
@@ -72,6 +66,12 @@ function Dashboard() {
     ? analysis.skills
     : [];
 
+  const resumeScore = Number(analysis?.resume_score);
+
+  const validResumeScore =
+    analysis?.resume_score != null &&
+    Number.isFinite(resumeScore);
+
   const averageMatch =
     jobs.length > 0
       ? (
@@ -80,7 +80,7 @@ function Dashboard() {
               total + (Number(job.match_score) || 0),
             0
           ) / jobs.length
-        ).toFixed(2)
+        ).toFixed(1)
       : null;
 
   if (loading) {
@@ -90,7 +90,7 @@ function Dashboard() {
           <div className="dashboard-loading">
             <div className="dashboard-spinner" />
             <h1>Welcome back!</h1>
-            <p>Loading your career dashboard...</p>
+            <p>Preparing your career dashboard...</p>
           </div>
         </main>
       </div>
@@ -100,15 +100,19 @@ function Dashboard() {
   return (
     <div className="dashboard dashboard-home">
       <main className="dashboard-content">
+
+        {/* Welcome Section */}
         <header className="dashboard-welcome">
           <div>
             <p className="dashboard-eyebrow">
               HIREX CAREER TRACKER
             </p>
+
             <h1>Welcome back! 👋</h1>
+
             <p>
-              Track your resume, explore opportunities, and grow
-              your career.
+              Your career journey starts here. Track your progress,
+              improve your skills, and discover opportunities.
             </p>
           </div>
 
@@ -117,15 +121,31 @@ function Dashboard() {
           </Link>
         </header>
 
+        {/* Statistics */}
         <section className="dashboard-cards">
+
           <article className="dashboard-card">
             <div className="dashboard-card-icon">📄</div>
             <p>Resume Score</p>
+
             <h2>
-              {analysis?.resume_score != null
-                ? `${analysis.resume_score}%`
-                : "--"}
+              {validResumeScore ? `${resumeScore}%` : "--"}
             </h2>
+
+            {validResumeScore && (
+              <div className="dashboard-progress">
+                <div
+                  className="dashboard-progress-fill"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.max(0, resumeScore)
+                    )}%`,
+                  }}
+                />
+              </div>
+            )}
+
             <span>Your latest resume score</span>
           </article>
 
@@ -139,9 +159,13 @@ function Dashboard() {
           <article className="dashboard-card">
             <div className="dashboard-card-icon">🎯</div>
             <p>Average Match</p>
+
             <h2>
-              {averageMatch !== null ? `${averageMatch}%` : "--"}
+              {averageMatch !== null
+                ? `${averageMatch}%`
+                : "--"}
             </h2>
+
             <span>Across recommended jobs</span>
           </article>
 
@@ -151,12 +175,17 @@ function Dashboard() {
             <h2>{jobs.length}</h2>
             <span>Available opportunities</span>
           </article>
+
         </section>
 
+        {/* Main Dashboard Sections */}
         <section className="dashboard-sections">
+
+          {/* Resume Analysis */}
           <article className="dashboard-section">
             <div className="dashboard-section-heading">
               <div className="dashboard-section-icon">📑</div>
+
               <div>
                 <h3>Recent Resume Analysis</h3>
                 <p>Your latest resume insights</p>
@@ -187,12 +216,18 @@ function Dashboard() {
                   </div>
                 )}
 
-                <Link
-                  to={`/resume/${analysis.resume_id}/analysis`}
-                  className="dashboard-button"
-                >
-                  View Resume Analysis →
-                </Link>
+                {analysis.resume_id ? (
+                  <Link
+                    to={`/resume/${analysis.resume_id}/analysis`}
+                    className="dashboard-button"
+                  >
+                    View Resume Analysis →
+                  </Link>
+                ) : (
+                  <p className="dashboard-empty-message">
+                    Resume analysis details are unavailable.
+                  </p>
+                )}
               </>
             ) : (
               <>
@@ -207,9 +242,11 @@ function Dashboard() {
             )}
           </article>
 
+          {/* Recommended Jobs */}
           <article className="dashboard-section">
             <div className="dashboard-section-heading">
               <div className="dashboard-section-icon">🚀</div>
+
               <div>
                 <h3>Recommended Jobs</h3>
                 <p>Explore your next opportunity</p>
@@ -219,9 +256,14 @@ function Dashboard() {
             {jobs.length > 0 ? (
               <div className="dashboard-job-list">
                 {jobs.slice(0, 3).map((job) => (
-                  <div className="dashboard-job-item" key={job.id}>
+                  <div
+                    className="dashboard-job-item"
+                    key={job.id}
+                  >
                     <div className="dashboard-job-avatar">
-                      {(job.title || "J").charAt(0).toUpperCase()}
+                      {(job.title || "J")
+                        .charAt(0)
+                        .toUpperCase()}
                     </div>
 
                     <div className="dashboard-job-details">
@@ -261,12 +303,19 @@ function Dashboard() {
               </>
             )}
           </article>
+
         </section>
 
+        {/* Quick Links */}
         <section className="dashboard-quick-links">
-          <h3>Continue your career journey</h3>
+          <h3>Continue Your Career Journey</h3>
+
+          <p className="dashboard-quick-subtitle">
+            Everything you need to move forward in your career.
+          </p>
 
           <div className="dashboard-quick-link-grid">
+
             <Link to="/job_matcher">
               <span>🎯</span>
               <strong>Job Matcher</strong>
@@ -290,8 +339,10 @@ function Dashboard() {
               <strong>Match Analytics</strong>
               <small>Review your match insights</small>
             </Link>
+
           </div>
         </section>
+
       </main>
     </div>
   );

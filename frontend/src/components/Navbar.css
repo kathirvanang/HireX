@@ -1,193 +1,298 @@
+/* =========================================
+   HIREX - PREMIUM METALLIC NAVBAR
+========================================= */
+
 .hirex-navbar {
-  position: sticky;
+  position: fixed !important;
   top: 0;
-  z-index: 2000;
+  left: 0;
+  right: 0;
+  z-index: 9999 !important;
 
   width: 100%;
   height: 70px;
-  padding: 0 32px;
+  min-height: 70px;
+  padding: 0 5%;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
-}
-
-.navbar-logo {
-  color: #101b3d;
-  font-size: 27px;
-  font-weight: 850;
-  letter-spacing: -1px;
-  text-decoration: none;
-}
-
-.navbar-logo span {
-  color: #06b6d4;
-}
-
-.navbar-links {
-  display: flex;
-  align-items: center;
   gap: 25px;
-}
 
-.navbar-links a {
-  color: #334155;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.navbar-links a:hover {
-  color: #0891b2;
-}
-
-.navbar-logout {
-  padding: 9px 18px;
-  border: none;
-  border-radius: 8px;
-  background: #2563eb;
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.navbar-logout:hover {
-  background: #1d4ed8;
-}
-
-@media (max-width: 650px) {
-  .hirex-navbar {
-    height: 60px;
-    padding: 0 15px;
-  }
-
-  .navbar-logo {
-    font-size: 23px;
-  }
-
-  .navbar-links {
-    gap: 12px;
-  }
-
-  .navbar-links a,
-  .navbar-logout {
-    font-size: 12px;
-  }
-}
-
-.hirex-navbar {
-  position: sticky;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 70px;
-  min-height: 70px;
-  z-index: 1100;
-  margin: 0;
   box-sizing: border-box;
-}
 
-/* =====================================
-   HIREX PREMIUM DARK BLUE NAVBAR
-===================================== */
-
-.hirex-navbar {
   background:
     radial-gradient(
       ellipse at 15% 0%,
-      rgba(37, 99, 235, 0.22),
+      rgba(37, 99, 235, 0.2),
       transparent 45%
     ),
     linear-gradient(
-      120deg,
-      #080f25 0%,
-      #101e42 50%,
-      #123d78 100%
-    ) !important;
+      110deg,
+      #080f25,
+      #101e42 55%,
+      #123d78
+    );
 
-  border-bottom: 1px solid rgba(148, 197, 255, 0.15);
-  box-shadow: 0 5px 22px rgba(5, 15, 40, 0.22);
+  border-bottom: 1px solid rgba(148, 197, 255, 0.16);
+  box-shadow: 0 5px 24px rgba(5, 15, 40, 0.25);
 }
 
-/* Navbar brand */
-.hirex-navbar a,
-.hirex-navbar .navbar-brand {
-  color: #ffffff !important;
-  font-weight: 800;
-}
+/* =========================================
+   METALLIC HIREX LOGO
+========================================= */
 
-/* HireX X highlight */
-.hirex-navbar a span {
-  color: #22d3ee !important;
-}
-
-/* Navbar links */
-.hirex-navbar .nav-link {
-  color: #dbeafe !important;
-  transition: color 0.2s ease;
-}
-
-.hirex-navbar .nav-link:hover {
-  color: #22d3ee !important;
-}
-
-/* =====================================
-   HIREX PREMIUM SHINE ANIMATION
-===================================== */
-
-.dashboard-layout .dashboard-brand {
+.hirex-navbar .navbar-logo {
   position: relative;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+
   overflow: hidden;
   isolation: isolate;
+
+  color: transparent;
+  background: linear-gradient(
+    180deg,
+    #ffffff 5%,
+    #dce7f5 25%,
+    #ffffff 45%,
+    #8da4c1 65%,
+    #ffffff 85%,
+    #dbeafe 100%
+  );
+
+  background-size: 100% 200%;
+  background-clip: text;
+  -webkit-background-clip: text;
+
+  font-size: 29px;
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  text-decoration: none;
+
   transition: transform 0.3s ease;
 }
 
-.dashboard-layout .dashboard-brand::after {
+/* CYAN METALLIC X */
+
+.hirex-navbar .navbar-logo span {
+  display: inline-block;
+
+  color: transparent;
+  background: linear-gradient(
+    180deg,
+    #ecfeff 0%,
+    #67e8f9 25%,
+    #06b6d4 50%,
+    #0891b2 75%,
+    #a5f3fc 100%
+  );
+
+  background-size: 100% 200%;
+  background-clip: text;
+  -webkit-background-clip: text;
+
+  text-shadow: none;
+}
+
+/* MOVING METALLIC LIGHT */
+
+.hirex-navbar .navbar-logo::after {
   content: "";
   position: absolute;
-  top: -20%;
-  left: -100%;
-  width: 45%;
-  height: 140%;
+
+  top: -30%;
+  left: -130%;
+
+  width: 65%;
+  height: 160%;
 
   background: linear-gradient(
     110deg,
-    transparent,
-    rgba(255, 255, 255, 0.75),
-    rgba(34, 211, 238, 0.45),
-    transparent
+    transparent 0%,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(34, 211, 238, 0.45) 65%,
+    transparent 100%
   );
 
   transform: skewX(-25deg);
-  animation: hirexShine 3.5s ease-in-out infinite;
+  animation: metallicShine 3.5s ease-in-out infinite;
+
   pointer-events: none;
 }
 
-.dashboard-layout .dashboard-brand span {
-  color: #22d3ee !important;
-  text-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
+.hirex-navbar .navbar-logo:hover {
+  transform: scale(1.07);
 }
 
-.dashboard-layout .dashboard-brand:hover {
-  transform: scale(1.04);
-}
+/* SHINE ANIMATION */
 
-@keyframes hirexShine {
-  0%, 55% {
-    left: -100%;
+@keyframes metallicShine {
+  0%, 30% {
+    left: -130%;
   }
-  100% {
+
+  75%, 100% {
     left: 150%;
   }
 }
 
+/* =========================================
+   NAVIGATION LINKS
+========================================= */
+
+.hirex-navbar .navbar-links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.hirex-navbar .navbar-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 42px;
+  padding: 0 17px;
+
+  border: 1px solid transparent;
+  border-radius: 10px;
+
+  color: #dbeafe;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition: all 0.25s ease;
+}
+
+.hirex-navbar .navbar-links a:hover {
+  color: #22d3ee;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.hirex-navbar .navbar-links a.active {
+  color: #ffffff;
+  background: rgba(6, 182, 212, 0.13);
+  border-color: rgba(34, 211, 238, 0.35);
+
+  box-shadow:
+    0 4px 14px rgba(6, 182, 212, 0.12);
+}
+
+/* =========================================
+   LOGOUT BUTTON
+========================================= */
+
+.hirex-navbar .navbar-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 42px;
+  padding: 0 20px;
+
+  border: 1px solid rgba(103, 232, 249, 0.3);
+  border-radius: 10px;
+
+  background: linear-gradient(
+    120deg,
+    #087cf0,
+    #06b6d4
+  );
+
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+
+  box-shadow: 0 5px 16px rgba(6, 182, 212, 0.2);
+
+  transition: all 0.25s ease;
+}
+
+.hirex-navbar .navbar-logout:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 8px 22px rgba(6, 182, 212, 0.32);
+}
+
+/* REGISTER BUTTON */
+
+.hirex-navbar .navbar-register {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 42px;
+  padding: 0 19px;
+
+  border-radius: 10px;
+  background: linear-gradient(120deg, #087cf0, #06b6d4);
+
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 650px) {
+  .hirex-navbar {
+    height: 60px;
+    min-height: 60px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .hirex-navbar .navbar-logo {
+    font-size: 23px;
+  }
+
+  .hirex-navbar .navbar-links {
+    gap: 4px;
+  }
+
+  .hirex-navbar .navbar-links a {
+    min-height: 36px;
+    padding: 0 9px;
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .hirex-navbar .navbar-links a svg {
+    width: 14px;
+  }
+
+  .hirex-navbar .navbar-logout,
+  .hirex-navbar .navbar-register {
+    min-height: 36px;
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 11px;
+  }
+}
+
+/* ACCESSIBILITY */
+
 @media (prefers-reduced-motion: reduce) {
-  .dashboard-layout .dashboard-brand::after {
+  .hirex-navbar .navbar-logo::after {
     animation: none;
+  }
+
+  .hirex-navbar * {
+    transition: none !important;
   }
 }
