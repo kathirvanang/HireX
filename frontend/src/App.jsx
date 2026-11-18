@@ -17,6 +17,8 @@ import LearningRoadmap from "./pages/LearningRoadmap";
 import History from "./pages/History";
 import JobMatchHistory from "./pages/JobMatchHistory";
 import JobMatchAnalytics from "./pages/JobMatchAnalytics";
+import Settings from "./pages/Settings";
+import Profile from "./pages/Profile_";
 
 import DashboardLayout from "./components/DashboardLayout";
 
@@ -73,6 +75,13 @@ function App() {
             path="/job_match_analytics"
             element={<JobMatchAnalytics />}
           />
+          
+
+          {/* Profile & Settings */}
+          <Route path="/profile" element={<Profile />} />
+
+          <Route path="/settings" element={<Settings />} />
+
         </Route>
       </Routes>
     </BrowserRouter>

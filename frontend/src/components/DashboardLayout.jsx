@@ -11,6 +11,7 @@ import {
   TrendingUp,
   Sparkles,
   ChevronRight,
+  Settings,
 } from "lucide-react";
 
 import "./DashboardLayout.css";
@@ -41,19 +42,22 @@ const menuItems = [
     icon: TrendingUp,
     label: "Match Analytics",
   },
+  {
+    path: "/settings",
+    icon: Settings,
+    label: "Profile & Settings",
+  },
 ];
 
 function DashboardLayout() {
   return (
     <div className="dashboard-layout">
       <aside className="dashboard-sidebar">
-        {/* SIDEBAR SECTION HEADING */}
         <div className="sidebar-section-heading">
           <span className="sidebar-label">WORKSPACE</span>
           <span className="sidebar-section-line"></span>
         </div>
 
-        {/* NAVIGATION MENU */}
         <nav className="dashboard-menu">
           {menuItems.map((item) => {
             const Icon = item.icon;
@@ -85,7 +89,6 @@ function DashboardLayout() {
           })}
         </nav>
 
-        {/* SIDEBAR FOOTER */}
         <div className="sidebar-footer">
           <div className="sidebar-footer-icon">
             <Sparkles size={19} />
@@ -98,7 +101,6 @@ function DashboardLayout() {
         </div>
       </aside>
 
-      {/* MAIN CONTENT */}
       <main className="dashboard-main">
         <div className="dashboard-page-content">
           <Outlet />
