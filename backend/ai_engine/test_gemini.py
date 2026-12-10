@@ -1,73 +1,142 @@
-import os
 import json
-from pathlib import Path
-from dotenv import load_dotenv
-from google import genai
+from unittest.mock import patch
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-ENV_FILE = BASE_DIR / ".env"
+from django.test import SimpleTestCase
 
-load_dotenv(ENV_FILE)
+from .gemini_service import (
+    GeminiServiceError,
+    parse_json_response,
+    validate_resume_result,
+    validate_learning_roadmap,
+    analyze_resume,
+)
 
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY"),
-    http_options={
-        "retry_options":{
-            "attempts":1
+
+class GeminiResponseTests(SimpleTestCase):
+
+    def setUp(self):
+        self.response = {
+            "name": "Test User",
+            "email": "test@example.com",
+            "skills": ["Python", "React.js"],
+            "education": ["BCA"],
+            "projects": ["HireX"],
+            "certifications": [],
+            "experience": [],
+            "resume_score": 75,
+            "strengths": ["Technical skills"],
+            "suggestions": ["Add project details"]
         }
-    }
-)
 
-resume_text = """
-G. KATHIR VANAN
-BCA Student
+    def test_resume_response_structure(self):
+        result = validate_resume_result(self.response)
+        self.assertEqual(result, self.response)
 
-Skills:
-Python, JavaScript, HTML, CSS, React.js, Django, MySQL
+    def test_resume_score_range(self):
+        self.assertEqual(
+            validate_resume_result(self.response)["resume_score"],
+            75
+        )
 
-Projects:
-HireX - AI Resume Analyzer & Job Matcher
-LifeLoop - Nothing Goes to Waste
+    def test_invalid_resume_score(self):
+        self.response["resume_score"] = 150
 
-Education:
-Bachelor of Computer Applications (BCA)
-"""
+        with self.assertRaises(GeminiServiceError):
+            validate_resume_result(self.response)
 
-prompt = f"""
-Analyze this resume and return ONLY valid JSON.
+    def test_boolean_resume_score_rejected(self):
+        self.response["resume_score"] = True
 
-Use exactly these fields:
+        with self.assertRaises(GeminiServiceError):
+            validate_resume_result(self.response)
 
-{{
-    "name": "",
-    "email": "",
-    "skills": [],
-    "education": [],
-    "projects": [],
-    "certifications": [],
-    "experience": [],
-    "resume_score": 0,
-    "strengths": [],
-    "suggestions": []
-}}
+    def test_missing_resume_field(self):
+        del self.response["skills"]
 
-Rules:
-1. Do not invent information.
-2. If information is missing, use an empty string or empty list.
-3. resume_score must be a number between 0 and 100.
-4. Return ONLY JSON. No markdown and no explanation.
+        with self.assertRaises(GeminiServiceError):
+            validate_resume_result(self.response)
 
-Resume:
-{resume_text}
-"""
+    def test_invalid_skills_type(self):
+        self.response["skills"] = "Python"
 
-response = client.interactions.create(
-    model="gemini-3.5-flash-lite",
-    input=prompt,generation_config={
-        "thinking_level": "low",
-    }
-)
+        with self.assertRaises(GeminiServiceError):
+            validate_resume_result(self.response)
 
-result = response.output_text
+    def test_response_valid_json(self):
+        result = json.dumps(self.response)
+        parsed = parse_json_response(result)
 
-print(result)
+        self.assertEqual(parsed["name"], "Test User")
+
+    def test_json_with_markdown_fence(self):
+        result = parse_json_response(
+            '```json\n{"name": "Test User"}\n```'
+        )
+
+        self.assertEqual(result["name"], "Test User")
+
+    def test_invalid_json_response(self):
+        with self.assertRaises(GeminiServiceError):
+            parse_json_response("Invalid JSON")
+
+    def test_empty_response(self):
+        with self.assertRaises(GeminiServiceError):
+            parse_json_response("")
+
+    def test_resume_analysis_uses_service(self):
+        with patch(
+            "ai_engine.gemini_service.generate_json",
+            return_value=self.response
+        ) as mocked:
+            result = analyze_resume("Python developer resume")
+
+        mocked.assert_called_once()
+        self.assertEqual(result["skills"], ["Python", "React.js"])
+
+
+class GeminiRoadmapTests(SimpleTestCase):
+
+    def setUp(self):
+        self.roadmap = {
+            "target_job": "Python Full Stack Developer",
+            "current_skills": ["Python"],
+            "missing_skills": ["React.js"],
+            "weeks": []
+        }
+
+        for week_number in range(1, 5):
+            self.roadmap["weeks"].append({
+                "week": week_number,
+                "title": f"Week {week_number}",
+                "goal": "Learn and practise",
+                "topics": [
+                    {
+                        "title": f"Topic {i}",
+                        "description": "Learn the concept",
+                        "task": "Complete a coding exercise"
+                    }
+                    for i in range(1, 4)
+                ]
+            })
+
+    def test_valid_four_week_roadmap(self):
+        result = validate_learning_roadmap(self.roadmap)
+        self.assertEqual(len(result["weeks"]), 4)
+
+    def test_roadmap_requires_four_weeks(self):
+        self.roadmap["weeks"].pop()
+
+        with self.assertRaises(GeminiServiceError):
+            validate_learning_roadmap(self.roadmap)
+
+    def test_roadmap_requires_three_to_five_topics(self):
+        self.roadmap["weeks"][0]["topics"] = []
+
+        with self.assertRaises(GeminiServiceError):
+            validate_learning_roadmap(self.roadmap)
+
+    def test_roadmap_week_number_validation(self):
+        self.roadmap["weeks"][0]["week"] = 2
+
+        with self.assertRaises(GeminiServiceError):
+            validate_learning_roadmap(self.roadmap)

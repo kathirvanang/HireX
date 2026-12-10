@@ -1,40 +1,88 @@
+from io import BytesIO
+
 from pypdf import PdfReader
 from docx import Document
 
 
+MAX_RESUME_SIZE = 5 * 1024 * 1024  # 5 MB
+
+
+def validate_resume_file(file):
+    if not file:
+        raise ValueError("Please upload a resume file.")
+
+    if file.size == 0:
+        raise ValueError("Uploaded file is empty.")
+
+    if file.size > MAX_RESUME_SIZE:
+        raise ValueError("Resume file must be smaller than 5 MB.")
+
+    file_name = file.name.lower()
+
+    if not (file_name.endswith(".pdf") or file_name.endswith(".docx")):
+        raise ValueError("Only PDF and DOCX files are supported.")
+
+    file.seek(0)
+    signature = file.read(8)
+    file.seek(0)
+
+    if file_name.endswith(".pdf") and not signature.startswith(b"%PDF-"):
+        raise ValueError("Invalid PDF file.")
+
+    if file_name.endswith(".docx") and not signature.startswith(b"PK"):
+        raise ValueError("Invalid DOCX file.")
+
+
 def extract_text_from_pdf(file):
-    reader = PdfReader(file)
+    try:
+        file.seek(0)
+        reader = PdfReader(file)
 
-    text = ""
+        if reader.is_encrypted:
+            raise ValueError("Password-protected PDFs are not supported.")
 
-    for page in reader.pages:
-        page_text = page.extract_text()
+        text_parts = []
 
-        if page_text:
-            text += page_text + "\n"
+        for page in reader.pages:
+            page_text = page.extract_text()
 
-    return text
+            if page_text:
+                text_parts.append(page_text)
+
+        return "\n".join(text_parts)
+
+    except ValueError:
+        raise
+    except Exception:
+        raise ValueError("Unable to read this PDF file.")
 
 
 def extract_text_from_docx(file):
-    document = Document(file)
+    try:
+        file.seek(0)
+        document = Document(file)
 
-    text = ""
+        return "\n".join(
+            paragraph.text for paragraph in document.paragraphs
+        )
 
-    for paragraph in document.paragraphs:
-        text += paragraph.text + "\n"
-
-    return text
+    except Exception:
+        raise ValueError("Unable to read this DOCX file.")
 
 
 def extract_resume_text(file):
+    validate_resume_file(file)
+
     file_name = file.name.lower()
 
     if file_name.endswith(".pdf"):
-        return extract_text_from_pdf(file)
-
-    elif file_name.endswith(".docx"):
-        return extract_text_from_docx(file)
-
+        text = extract_text_from_pdf(file)
     else:
-        raise ValueError("Only PDF and DOCX files are supported.")
+        text = extract_text_from_docx(file)
+
+    if not text.strip():
+        raise ValueError(
+            "No readable text found. Please upload a text-based resume."
+        )
+
+    return text.strip()

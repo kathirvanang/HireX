@@ -1,15 +1,24 @@
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
+from django.db import transaction
+
+from rest_framework.decorators import (
+    api_view,
+    permission_classes,
+    authentication_classes,
+)
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.authentication import TokenAuthentication
-from rest_framework.decorators import authentication_classes
 from rest_framework.response import Response
 from rest_framework import status
-
-from .serializers import ProfileSerializer, ChangePasswordSerializer
 from rest_framework.authtoken.models import Token
 
-from .models import Profile
-from .serializers import ProfileSerializer
+from .models import Profile, NotificationPreference
+
+from .serializers import (
+    RegistrationSerializer,
+    ProfileSerializer,
+    ChangePasswordSerializer,
+    NotificationPreferenceSerializer,
+)
 
 
 @api_view(["GET", "PUT", "PATCH"])
@@ -17,7 +26,7 @@ from .serializers import ProfileSerializer
 @permission_classes([IsAuthenticated])
 def user_profile(request):
 
-    profile, created = Profile.objects.get_or_create(
+    profile, _ = Profile.objects.get_or_create(
         user=request.user
     )
 
@@ -40,6 +49,7 @@ def user_profile(request):
         status=status.HTTP_400_BAD_REQUEST
     )
 
+
 @api_view(["POST"])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
@@ -50,33 +60,100 @@ def change_password(request):
         context={"request": request}
     )
 
-    if serializer.is_valid():
+    serializer.is_valid(raise_exception=True)
 
-        if not request.user.check_password(
-            serializer.validated_data["old_password"]
-        ):
-            return Response(
-                {"old_password": ["Current password is incorrect."]},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+    old_password = serializer.validated_data["old_password"]
+    new_password = serializer.validated_data["new_password"]
 
-        request.user.set_password(
-            serializer.validated_data["new_password"]
+    if not request.user.check_password(old_password):
+        return Response(
+            {
+                "old_password": [
+                    "Current password is incorrect."
+                ]
+            },
+            status=status.HTTP_400_BAD_REQUEST
         )
 
-        request.user.save()
+    with transaction.atomic():
 
-        # Generate a fresh authentication token
+        request.user.set_password(new_password)
+
+        request.user.save(
+            update_fields=["password"]
+        )
+
+        # Delete the existing authentication token.
         request.auth.delete()
 
+        # Generate a new authentication token.
         new_token = Token.objects.create(
             user=request.user
         )
 
-        return Response({
+    return Response(
+        {
             "message": "Password changed successfully.",
             "token": new_token.key
-        })
+        },
+        status=status.HTTP_200_OK
+    )
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def register_user(request):
+
+    serializer = RegistrationSerializer(
+        data=request.data
+    )
+
+    serializer.is_valid(raise_exception=True)
+
+    with transaction.atomic():
+
+        user = serializer.save()
+
+        token = Token.objects.create(
+            user=user
+        )
+
+    return Response(
+        {
+            "message": "Account created successfully.",
+            "token": token.key,
+            "username": user.username,
+            "email": user.email,
+        },
+        status=status.HTTP_201_CREATED
+    )
+
+@api_view(["GET", "PATCH"])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def notification_preferences(request):
+
+    preferences, _ = (
+        NotificationPreference.objects.get_or_create(
+            user=request.user
+        )
+    )
+
+    if request.method == "GET":
+        serializer = NotificationPreferenceSerializer(
+            preferences
+        )
+
+        return Response(serializer.data)
+
+    serializer = NotificationPreferenceSerializer(
+        preferences,
+        data=request.data,
+        partial=True
+    )
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
 
     return Response(
         serializer.errors,

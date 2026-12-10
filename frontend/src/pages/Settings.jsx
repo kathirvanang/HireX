@@ -46,40 +46,74 @@ function Settings() {
   const [passwordSaving, setPasswordSaving] = useState(false);
 
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
+
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  // Load settings when component mounts
 
   useEffect(() => {
     fetchSettings();
-
-    const saved = localStorage.getItem("hirex-settings");
-
-    if (saved) {
-      try {
-        setPreferences(JSON.parse(saved));
-      } catch {
-        console.error("Unable to load saved preferences");
-      }
-    }
   }, []);
 
-  // Fetch account information
+  // Fetch profile and notification preferences
 
   const fetchSettings = async () => {
+    setLoading(true);
+    setMessage("");
+    setMessageType("");
+
+    // Fetch profile separately
+
     try {
-      const response = await api.get("auth/profile/");
+      const profileResponse = await api.get("auth/profile/");
 
       setProfile({
-        username: response.data.username || "",
-        email: response.data.email || "",
+        username: profileResponse.data.username || "",
+        email: profileResponse.data.email || "",
       });
+
     } catch (error) {
-      console.error("Unable to load account information", error);
+      console.error("Profile API Error:", error);
+    }
+
+    // Fetch notification preferences separately
+
+    try {
+      const response = await api.get(
+        "auth/notification-preferences/"
+      );
+
+      const data = response.data;
+
+      setPreferences({
+        emailNotifications:
+          data.email_notifications ?? true,
+
+        jobNotifications:
+          data.job_notifications ?? true,
+
+        roadmapNotifications:
+          data.roadmap_notifications ?? true,
+      });
+
+    } catch (error) {
+      console.error("Notification GET API Error:", error);
+
+      setMessage(
+        error.response?.data?.detail ||
+        "Unable to load notification preferences."
+      );
+
+      setMessageType("error");
+
     } finally {
       setLoading(false);
     }
   };
 
-  // Notification toggle
+  // Toggle notification settings
 
   const handleToggle = (name) => {
     setPreferences((prev) => ({
@@ -88,17 +122,72 @@ function Settings() {
     }));
 
     setMessage("");
+    setMessageType("");
   };
 
-  // Save notification preferences
+  // Save notification preferences to database
 
-  const handleSave = () => {
-    localStorage.setItem(
-      "hirex-settings",
-      JSON.stringify(preferences)
-    );
+  const handleSave = async () => {
+    if (loading || saving) return;
 
-    setMessage("Preferences saved successfully!");
+    setSaving(true);
+    setMessage("");
+    setMessageType("");
+
+    const payload = {
+      email_notifications: preferences.emailNotifications,
+      job_notifications: preferences.jobNotifications,
+      roadmap_notifications: preferences.roadmapNotifications,
+    };
+
+    try {
+      const response = await api.patch(
+        "auth/notification-preferences/",
+        payload
+      );
+
+      const data = response.data;
+
+      // Update frontend state using server response
+
+      setPreferences({
+        emailNotifications:
+          data.email_notifications ?? payload.email_notifications,
+
+        jobNotifications:
+          data.job_notifications ?? payload.job_notifications,
+
+        roadmapNotifications:
+          data.roadmap_notifications ?? payload.roadmap_notifications,
+      });
+
+      setMessage("Notification preferences saved successfully!");
+      setMessageType("success");
+
+    } catch (error) {
+      console.error("Notification PATCH API Error:", error);
+
+      const errorData = error.response?.data;
+
+      let errorMessage =
+        "Unable to save preferences. Please try again.";
+
+      if (errorData) {
+        if (errorData.detail) {
+          errorMessage = errorData.detail;
+        } else {
+          errorMessage = Object.values(errorData)
+            .flat()
+            .join(" ");
+        }
+      }
+
+      setMessage(errorMessage);
+      setMessageType("error");
+
+    } finally {
+      setSaving(false);
+    }
   };
 
   // Password input change
@@ -175,19 +264,16 @@ function Settings() {
         passwordData
       );
 
-      // Store the new authentication token
-
       if (response.data.token) {
         localStorage.setItem("token", response.data.token);
       }
 
       setPasswordMessage({
         type: "success",
-        text: response.data.message ||
+        text:
+          response.data.message ||
           "Password changed successfully!",
       });
-
-      // Clear password fields
 
       setPasswordData({
         old_password: "",
@@ -204,14 +290,13 @@ function Settings() {
     } catch (error) {
       const errorData = error.response?.data;
 
-      let errorText = "Unable to change password. Please try again.";
+      let errorText =
+        "Unable to change password. Please try again.";
 
       if (errorData) {
-        const errors = Object.values(errorData).flat();
-
-        if (errors.length > 0) {
-          errorText = errors.join(" ");
-        }
+        errorText = Object.values(errorData)
+          .flat()
+          .join(" ");
       }
 
       setPasswordMessage({
@@ -307,77 +392,92 @@ function Settings() {
           </div>
         </div>
 
-        {/* Email Notifications */}
+        {loading ? (
+          <p>Loading notification preferences...</p>
+        ) : (
+          <>
+            {/* Email Notifications */}
 
-        <div className="settings-option">
+            <div className="settings-option">
 
-          <div className="settings-option-info">
-            <Bell size={20} />
+              <div className="settings-option-info">
+                <Bell size={20} />
 
-            <div>
-              <h3>Email Notifications</h3>
-              <p>General account notification preference</p>
+                <div>
+                  <h3>Email Notifications</h3>
+                  <p>General account notification preference</p>
+                </div>
+              </div>
+
+              <label className="settings-switch">
+                <input
+                  type="checkbox"
+                  checked={preferences.emailNotifications}
+                  onChange={() =>
+                    handleToggle("emailNotifications")
+                  }
+                />
+
+                <span className="settings-slider"></span>
+              </label>
+
             </div>
-          </div>
 
-          <label className="settings-switch">
-            <input
-              type="checkbox"
-              checked={preferences.emailNotifications}
-              onChange={() => handleToggle("emailNotifications")}
-            />
-            <span className="settings-slider"></span>
-          </label>
+            {/* Job Recommendations */}
 
-        </div>
+            <div className="settings-option">
 
-        {/* Job Recommendations */}
+              <div className="settings-option-info">
+                <BriefcaseBusiness size={20} />
 
-        <div className="settings-option">
+                <div>
+                  <h3>Job Recommendations</h3>
+                  <p>Notifications about relevant job opportunities</p>
+                </div>
+              </div>
 
-          <div className="settings-option-info">
-            <BriefcaseBusiness size={20} />
+              <label className="settings-switch">
+                <input
+                  type="checkbox"
+                  checked={preferences.jobNotifications}
+                  onChange={() =>
+                    handleToggle("jobNotifications")
+                  }
+                />
 
-            <div>
-              <h3>Job Recommendations</h3>
-              <p>Notifications about relevant job opportunities</p>
+                <span className="settings-slider"></span>
+              </label>
+
             </div>
-          </div>
 
-          <label className="settings-switch">
-            <input
-              type="checkbox"
-              checked={preferences.jobNotifications}
-              onChange={() => handleToggle("jobNotifications")}
-            />
-            <span className="settings-slider"></span>
-          </label>
+            {/* Learning Roadmap */}
 
-        </div>
+            <div className="settings-option">
 
-        {/* Learning Roadmap */}
+              <div className="settings-option-info">
+                <BookOpen size={20} />
 
-        <div className="settings-option">
+                <div>
+                  <h3>Learning Roadmap Updates</h3>
+                  <p>Updates related to your learning progress</p>
+                </div>
+              </div>
 
-          <div className="settings-option-info">
-            <BookOpen size={20} />
+              <label className="settings-switch">
+                <input
+                  type="checkbox"
+                  checked={preferences.roadmapNotifications}
+                  onChange={() =>
+                    handleToggle("roadmapNotifications")
+                  }
+                />
 
-            <div>
-              <h3>Learning Roadmap Updates</h3>
-              <p>Updates related to your learning progress</p>
+                <span className="settings-slider"></span>
+              </label>
+
             </div>
-          </div>
-
-          <label className="settings-switch">
-            <input
-              type="checkbox"
-              checked={preferences.roadmapNotifications}
-              onChange={() => handleToggle("roadmapNotifications")}
-            />
-            <span className="settings-slider"></span>
-          </label>
-
-        </div>
+          </>
+        )}
 
       </div>
 
@@ -492,7 +592,6 @@ function Settings() {
                 </button>
 
               </div>
-
             </div>
 
             {/* Confirm Password */}
@@ -536,7 +635,6 @@ function Settings() {
                 </button>
 
               </div>
-
             </div>
 
           </div>
@@ -545,8 +643,6 @@ function Settings() {
             <ShieldCheck size={15} />
             Use at least 8 characters for your new password.
           </p>
-
-          {/* Password Response */}
 
           {passwordMessage.text && (
             <div
@@ -586,7 +682,15 @@ function Settings() {
       {/* Notification Save Message */}
 
       {message && (
-        <div className="settings-success">
+        <div
+          className={
+            messageType === "success"
+              ? "settings-success"
+              : "settings-feedback settings-feedback-error"
+          }
+          role="status"
+          aria-live="polite"
+        >
           {message}
         </div>
       )}
@@ -595,9 +699,17 @@ function Settings() {
 
       <div className="settings-actions">
 
-        <button onClick={handleSave}>
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={saving || loading}
+        >
           <Save size={17} />
-          Save Preferences
+
+          {saving
+            ? "Saving Preferences..."
+            : "Save Preferences"
+          }
         </button>
 
       </div>

@@ -1,26 +1,36 @@
-# Environment variables
-.env 
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
 
 # Python
 __pycache__/
 *.py[cod]
-*.pyo 
+*.pyo
+*.log
 
-# Virtual environment
+# Virtual environments
 venv/
 .venv/
+env/
 
 # Django
 db.sqlite3
-*.log
+media/
+staticfiles/
 
-# IDE 
+# Uploaded files
+backend/media/
+
+# IDE
 .vscode/
+.idea/
 
 # OS
 .DS_Store
-Thums.db
+Thumbs.db
 
-backend/media/
-
-**/__pycache__/
+# Build and cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
