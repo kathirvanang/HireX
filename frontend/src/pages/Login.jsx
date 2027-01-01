@@ -6,6 +6,7 @@ function Login() {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
     const navigate = useNavigate();
 
     const handleLogin = async (event) => {
@@ -35,14 +36,24 @@ function Login() {
             onChange={(e)=>setUsername(e.target.value)}
           />
 
-          <label>Password</label>
+        <div className="password-input-wrapper">
           <input
-            type="password"
+            type={showPassword ? "text" : "password"}
+            name="password"
             placeholder="Enter your password"
             value={password}
-            onChange={(e)=> setPassword(e.target.value)
-            }
+            onChange={(e) => setPassword(e.target.value)}
           />
+
+          <button
+            type="button"
+            className="password-toggle"
+            onClick={() => setShowPassword(!showPassword)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+          >
+            {showPassword ? "🙈" : "👁"}
+          </button>
+        </div>
 
           <button type="submit">Login</button>
         </form>

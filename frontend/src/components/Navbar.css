@@ -296,3 +296,34 @@
     transition: none !important;
   }
 }
+
+
+/* Remove separate navbar links box */
+.hirex-navbar .navbar-links {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-left: auto;
+}
+
+/* Remove individual link box appearance */
+.hirex-navbar .navbar-links a {
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none !important;
+}
+
+/* Register button only */
+.hirex-navbar .navbar-links a.navbar-register {
+  background: linear-gradient(120deg, #087cf0, #06b6d4);
+  border: none;
+}
+
+/* Mobile navbar */
+@media (max-width: 650px) {
+  .hirex-navbar .navbar-links {
+    background: transparent !important;
+    padding: 0 !important;
+  }
+}
